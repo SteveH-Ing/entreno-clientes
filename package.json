@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "Entreno en Casa: versión para clientes con cuentas por pareja, semana gratis y pagos con Wompi.",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=18" },
   "dependencies": {
-    "firebase-admin": "^14.7.0"
+    "firebase-admin": "^13.10.0"
   }
 }
