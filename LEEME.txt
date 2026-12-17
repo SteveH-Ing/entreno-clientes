@@ -35,8 +35,15 @@ netlify/lib/                Código compartido del servidor
 firestore.rules             Reglas de seguridad de la base de datos (paso 1.4)
 netlify.toml, package.json  Configuración para Netlify
 
-Tu app personal (la de Steven y Catherine) no se toca: esto va en un proyecto de Firebase
-y un sitio de Netlify NUEVOS.
+Firebase: se usa el MISMO proyecto de la app personal ("Entreno en Casa", entreno-en-casa).
+Las colecciones no chocan (la app personal usa sesiones, pesos y config; los clientes usan
+usuarios, parejas, contenido, codigos y ordenes) y firestore.rules incluye las reglas de las
+dos apps. Si cambiás las reglas, publicá SIEMPRE el archivo completo, o la app personal
+pierde el acceso. Netlify: sitio NUEVO, aparte del de la app personal.
+
+YA HECHO (16 dic 2026): reglas combinadas publicadas en Firebase, registro de cuentas
+habilitado en Authentication y public/firebase-config.js con los datos del proyecto.
+Del paso 1 solo falta el 1.6 (clave de la cuenta de servicio).
 
 
 1. FIREBASE (proyecto nuevo)

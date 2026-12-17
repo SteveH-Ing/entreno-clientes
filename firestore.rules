@@ -1,7 +1,10 @@
 rules_version = '2';
 
-// Reglas de Entreno en Casa (versión clientes).
-// Cada pareja solo ve y edita sus propios datos.
+// Reglas del proyecto Firebase "Entreno en Casa" (entreno-en-casa).
+// Este proyecto atiende DOS apps:
+//   1. La app personal de Steven y Catherine: colecciones sesiones, pesos y config (al final).
+//   2. La versión para clientes: usuarios, parejas, contenido, codigos y ordenes.
+// Cada pareja cliente solo ve y edita sus propios datos.
 // El estado de pago (prueba_hasta, suscripcion_hasta), los miembros y los códigos
 // solo los cambia el servidor (funciones de Netlify con la cuenta de servicio).
 service cloud.firestore {
@@ -91,5 +94,14 @@ service cloud.firestore {
     match /ordenes/{o} {
       allow read, write: if false;
     }
+
+    // ---------- App personal de Steven y Catherine (sin cambios) ----------
+    function permitido() {
+      return request.auth != null
+        && request.auth.token.email in ['stevenernesto.h7@outlook.com', 'catherinem.chavez@outlook.com'];
+    }
+    match /sesiones/{id} { allow read, write: if permitido(); }
+    match /pesos/{id}    { allow read, write: if permitido(); }
+    match /config/{id}   { allow read, write: if permitido(); }
   }
 }

@@ -1,17 +1,14 @@
 /*
-  Configuración del proyecto de Firebase de la versión para clientes.
-  Se obtiene en: Consola de Firebase > ⚙ Configuración del proyecto > General >
-  "Tus apps" > app web > "Configuración del SDK" > opción "Config".
-  Reemplaza los valores vacíos por los de tu proyecto (con las comillas).
-
+  Configuración del proyecto de Firebase "Entreno en Casa" (entreno-en-casa).
+  Lo comparten la app personal y la versión para clientes.
   Estos datos no son secretos: lo que protege la información de cada pareja son las
   reglas de Firestore (archivo firestore.rules).
 */
 window.FIREBASE_CONFIG = {
-  apiKey: "PEGAR_AQUI",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCbgeVK2djN4-Ctnz4Lk0bj7RGielW6zX8",
+  authDomain: "entreno-en-casa.firebaseapp.com",
+  projectId: "entreno-en-casa",
+  storageBucket: "entreno-en-casa.firebasestorage.app",
+  messagingSenderId: "533979767857",
+  appId: "1:533979767857:web:a50986338355bf7010a110"
 };
