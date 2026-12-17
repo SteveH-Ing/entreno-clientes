@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confirmando pago · Entreno en Casa</title>
+<meta name="theme-color" content="#2E6A5C">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--bg:#F5F7F6;--surface:#fff;--ink:#1B2422;--muted:#5B6965;--line:#DCE3E0;--accent:#2E6A5C;--bad:#A2412F;color-scheme:light}
+  @media (prefers-color-scheme: dark){:root{--bg:#121716;--surface:#1A2120;--ink:#E4EBE8;--muted:#9AA8A4;--line:#2B3533;--accent:#6EBDA9;--bad:#E8907E;color-scheme:dark}}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif}
+  .wrap{max-width:520px;margin:0 auto;padding:48px 16px;display:flex;flex-direction:column;gap:16px}
+  h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;font-size:2.2rem;line-height:1.05;margin:0}
+  p{margin:0}
+  .muted{color:var(--muted)}
+  .err{color:var(--bad)}
+  .btn{display:inline-block;background:var(--accent);color:var(--bg);text-decoration:none;font-weight:600;border-radius:10px;padding:12px 18px;align-self:flex-start}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="t">Confirmando tu pago…</h1>
+  <p id="m" class="muted">Estamos revisando con Wompi. No cerrés esta página.</p>
+  <a class="btn" id="go" href="app.html" hidden>Ir a mis rutinas</a>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+  var t=document.getElementById('t'), m=document.getElementById('m'), go=document.getElementById('go');
+  var orden=(location.search.match(/[?&]orden=([A-Za-z0-9_-]{1,64})/)||[])[1];
+  function fin(titulo,texto,err){ t.textContent=titulo; m.textContent=texto; m.className=err?'err':'muted'; go.hidden=false; }
+  if(!orden){ fin('No encontramos tu orden','Si ya pagaste, entra a la app: el acceso se activa en unos minutos.',true); return; }
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  var intentos=0;
+  function revisar(u){
+    u.getIdToken().then(function(tk){
+      return fetch('/api/verificar-pago',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+tk},body:JSON.stringify({orden:orden})});
+    }).then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||'Error'); return d; }); })
+    .then(function(d){
+      if(d.estado==='pagada'){
+        fin('¡Listo! Tu acceso está activo', d.hasta ? 'Tenés acceso hasta el '+new Date(d.hasta).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'})+'.' : 'Ya podés seguir entrenando.');
+      } else if(++intentos<12){
+        setTimeout(function(){ revisar(u); },5000);
+      } else {
+        fin('Seguimos esperando a Wompi','Si el pago se aprobó, tu acceso se activa solo en unos minutos. Si no se aprobó, podés intentar de nuevo desde la app.');
+      }
+    }).catch(function(e){ fin('No pudimos confirmar el pago',e.message+' Si ya pagaste, escríbenos por WhatsApp al 7254-5308.',true); });
+  }
+  firebase.auth().onAuthStateChanged(function(u){
+    if(u) revisar(u);
+    else fin('Entrá a tu cuenta','Abrí la app y entrá con tu correo. Si el pago se aprobó, tu acceso ya aparece activo.');
+  });
+})();
+</script>
+</body>
+</html>

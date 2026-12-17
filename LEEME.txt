@@ -1,0 +1,164 @@
+ENTRENO EN CASA — VERSIÓN PARA CLIENTES
+=======================================
+
+Qué hace
+--------
+- Página de venta (index.html) con "Empezar semana gratis".
+- Cada cliente crea su cuenta con correo y contraseña. La semana 1 es gratis, sin tarjeta.
+- Si entrenan en pareja, la segunda persona crea su cuenta y se une con un código de 6 letras.
+  Cada pareja solo ve sus propios datos.
+- Al terminar la semana gratis, las rutinas se bloquean y aparece "Pagar $15".
+  El pago se hace en un enlace de Wompi. Cada pago activa 30 días (no hay cobro automático).
+- El pago se activa solo, por dos caminos (el que llegue primero):
+    1. Wompi avisa al servidor (webhook), con firma verificada.
+    2. Cuando la persona regresa de Wompi, la página pago.html consulta el pago en Wompi.
+- Panel de administrador (admin.html): cuentas, quién paga, órdenes, +30 días, quitar acceso.
+
+Archivos
+--------
+public/                     Lo que ve la gente
+  index.html                Página de venta
+  app.html, app.js          La app
+  pago.html                 Página de regreso después de pagar
+  admin.html, admin.js      Panel de administrador
+  firebase-config.js        Aquí se pegan los datos del proyecto de Firebase (paso 1.5)
+netlify/functions/          El servidor (backend)
+  cuenta.js                 Crear cuenta / unirse con código
+  crear-pago.js             Crea la orden y el enlace de Wompi
+  verificar-pago.js         Confirma el pago al regresar de Wompi
+  wompi-webhook.js          Recibe el aviso de Wompi
+  panel-admin.js            Acciones del panel de administrador
+netlify/lib/                Código compartido del servidor
+  contenido.js              LAS RUTINAS Y LA TÉCNICA (se editan aquí)
+  negocio.js                Reglas: semana gratis, 30 días, precio
+  wompi.js                  Conexión con Wompi
+firestore.rules             Reglas de seguridad de la base de datos (paso 1.4)
+netlify.toml, package.json  Configuración para Netlify
+
+Tu app personal (la de Steven y Catherine) no se toca: esto va en un proyecto de Firebase
+y un sitio de Netlify NUEVOS.
+
+
+1. FIREBASE (proyecto nuevo)
+----------------------------
+1.1 https://console.firebase.google.com > Agregar proyecto > nombre "entreno-clientes"
+    (sin Google Analytics).
+1.2 Compilación > Authentication > Comenzar > Correo electrónico/contraseña > Habilitar > Guardar.
+    IMPORTANTE: aquí el registro debe quedar ACTIVADO (a diferencia de tu app personal),
+    para que los clientes puedan crear su cuenta.
+1.3 Compilación > Firestore Database > Crear base de datos > ubicación cercana
+    (por ejemplo us-central1) > modo producción.
+1.4 Firestore > pestaña Reglas > borrar todo > pegar el contenido de firestore.rules > Publicar.
+1.5 ⚙ Configuración del proyecto > General > "Tus apps" > ícono web </> > registrar "Entreno clientes".
+    Copiar los valores de firebaseConfig y pegarlos en public/firebase-config.js
+    (reemplazar "PEGAR_AQUI" y las comillas vacías).
+1.6 ⚙ Configuración del proyecto > Cuentas de servicio > "Generar nueva clave privada".
+    Se descarga un archivo .json. ES SECRETO: no lo subas a GitHub ni lo mandes por chat.
+    Se usa solo en el paso 3.3.
+
+
+2. GITHUB (donde vive el código)
+--------------------------------
+Netlify necesita el código en GitHub para instalar el servidor (arrastrar la carpeta a
+Netlify Drop solo publica páginas, no el servidor).
+2.1 Crear cuenta en https://github.com si no tenés.
+2.2 New repository > nombre "entreno-clientes" > Private > Create repository.
+2.3 "uploading an existing file" > arrastrar TODO el contenido de esta carpeta
+    (las carpetas public y netlify y los archivos sueltos) > Commit changes.
+    No subas el .json del paso 1.6.
+
+
+3. NETLIFY (sitio nuevo)
+------------------------
+3.1 https://app.netlify.com > Add new site > Import an existing project > GitHub >
+    elegir "entreno-clientes". La configuración se lee sola de netlify.toml > Deploy.
+3.2 Site configuration > Change site name: elegí la dirección (por ejemplo entreno-en-casa).
+3.3 Site configuration > Environment variables > Add a variable (una por una):
+      FIREBASE_SERVICE_ACCOUNT   abrí el .json del paso 1.6 con el Bloc de notas,
+                                 copiá TODO el texto y pegalo como valor
+      WOMPI_CLIENT_ID            App ID de tu aplicativo en el panel de Wompi
+      WOMPI_CLIENT_SECRET        API Secret de ese mismo aplicativo
+      WOMPI_MODO_PRUEBA          si      (acepta pagos de prueba mientras probás; ver paso 6)
+      PRECIO                     15      (opcional; si lo cambiás, cambiá también los textos de $15)
+      ADMIN_UIDS                 (se llena en el paso 4)
+    Si usás un dominio propio, agregá también SITE_URL = https://tu-dominio.com
+3.4 Deploys > Trigger deploy > Deploy site. (Cada vez que cambiás una variable hay que
+    volver a publicar para que el servidor la lea.)
+3.5 En Firebase > Authentication > Configuración > Dominios autorizados > Agregar el
+    dominio de Netlify (por ejemplo entreno-en-casa.netlify.app).
+
+
+4. TU CUENTA DE ADMINISTRADOR
+-----------------------------
+4.1 Abrí https://TU-SITIO.netlify.app/app.html y creá tu cuenta con tu correo.
+4.2 Abrí https://TU-SITIO.netlify.app/admin.html y entrá. Va a decir
+    "Esta cuenta no es administradora. Tu UID es ...". Copiá ese UID.
+    (También está en Firebase > Authentication > Usuarios, columna "UID de usuario".)
+4.3 Netlify > Environment variables > ADMIN_UIDS = ese UID > Trigger deploy.
+4.4 Volvé a admin.html: ya ves el panel.
+
+
+5. PROBAR LA SEGURIDAD (5 minutos, antes de invitar a nadie)
+------------------------------------------------------------
+Las reglas no se pudieron probar contra Firebase real al construir esto, así que probalas tú:
+5.1 Creá dos cuentas de prueba con correos distintos (A y B), cada una con "Empezar mi registro".
+5.2 En admin.html anotá el código de cuenta de cada una. En Firebase > Firestore > Datos,
+    abrí la colección "parejas" y copiá el ID del documento de A.
+5.3 Firestore > Reglas > "Área de pruebas de reglas" (Rules Playground). Activá
+    "Autenticado" y poné como UID el de la cuenta B. Probá:
+      get  /parejas/ID_DE_A                  -> debe decir DENEGADO
+      get  /parejas/ID_DE_A/sesiones/x       -> DENEGADO
+      get  /ordenes/cualquiera               -> DENEGADO
+    Con el UID de A:
+      get  /parejas/ID_DE_A                  -> PERMITIDO
+      update /parejas/ID_DE_A con {"suscripcion_hasta": ...} -> DENEGADO
+5.4 Si algo sale distinto, no publiques el enlace y avisame.
+
+
+6. PROBAR UN PAGO
+-----------------
+6.1 Con WOMPI_MODO_PRUEBA = si, entrá con una cuenta de prueba, y en admin.html tocá
+    "Quitar acceso" para esa cuenta (así aparece "Pagar $15" sin esperar 7 días).
+6.2 Pagá desde la app. Si tu aplicativo de Wompi está en modo de pruebas, usá los datos de
+    prueba que te da Wompi; si no, hacé un pago real de $15 con tu tarjeta.
+6.3 Al regresar, pago.html debe decir "¡Listo! Tu acceso está activo".
+    En admin.html, la orden debe aparecer "pagada" y en "Confirmada por":
+      "Aviso de Wompi"     = llegó el webhook con firma válida
+      "Consulta a Wompi"   = se confirmó consultando el enlace
+6.4 Si después de 5 minutos la orden sigue "pendiente" aunque Wompi diga que el pago se
+    aprobó: en Netlify > Logs > Functions > wompi-webhook y verificar-pago vas a ver el
+    detalle. Mandame ese texto (sin el API Secret) y lo ajusto. Mientras tanto podés
+    activar a la persona a mano con "+30 días" en admin.html.
+6.5 Cuando todo funcione: WOMPI_MODO_PRUEBA = no > Trigger deploy. Desde ahí solo cuentan
+    pagos reales.
+
+
+7. ANTES DE VENDER
+------------------
+- Revisá firestore.rules (paso 5) y el pago (paso 6).
+- Cambiá en tu página actual de /venta el botón para que apunte a este sitio nuevo.
+- Decidí y escribí tu política de reembolsos y un aviso de privacidad (guardás correos y
+  registros de entrenamiento). La página de venta todavía no los tiene.
+- Pedile a Wompi tu tarifa por transacción para saber cuánto te queda de cada $15.
+
+
+CAMBIOS FRECUENTES
+------------------
+- Cambiar una rutina o un texto de técnica: editá netlify/lib/contenido.js en GitHub
+  (ícono del lápiz), subí "version" en 1 (por ejemplo de 1 a 2), guardá, esperá que Netlify
+  publique, y en admin.html tocá "Actualizar contenido de rutinas".
+- Cambiar el precio: variable PRECIO en Netlify + los textos "$15" en index.html y app.html.
+- Cambiar los días gratis o los días por pago: variables DIAS_PRUEBA y DIAS_SUSCRIPCION.
+- Dar acceso de cortesía: admin.html > "+30 días".
+
+
+LÍMITES DE ESTA VERSIÓN
+-----------------------
+- Cobro mes a mes con un enlace nuevo cada vez (sin cargo automático a la tarjeta).
+  La app avisa 5 días antes de vencer.
+- Una cuenta = 1 o 2 personas. No hay cambio de pareja desde la app; si alguien lo necesita,
+  se hace a mano en Firestore.
+- No verifica el correo al registrarse. La recuperación de contraseña sí funciona
+  ("Olvidé mi contraseña").
+- Las rutinas se pueden copiar a mano por quien ya pagó (como cualquier contenido web);
+  lo que sí está protegido es que nadie sin semana gratis o pago vigente las puede cargar.

@@ -1,0 +1,23 @@
+# Configuración de Netlify para Entreno en Casa (versión clientes)
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "echo listo"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["firebase-admin"]
+
+# Las funciones se llaman como /api/<nombre>
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"

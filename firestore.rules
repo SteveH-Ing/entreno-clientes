@@ -1,0 +1,95 @@
+rules_version = '2';
+
+// Reglas de Entreno en Casa (versión clientes).
+// Cada pareja solo ve y edita sus propios datos.
+// El estado de pago (prueba_hasta, suscripcion_hasta), los miembros y los códigos
+// solo los cambia el servidor (funciones de Netlify con la cuenta de servicio).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conSesion() {
+      return request.auth != null;
+    }
+
+    function pareja(pid) {
+      return get(/databases/$(database)/documents/parejas/$(pid)).data;
+    }
+
+    function esMiembro(pid) {
+      return conSesion() && request.auth.uid in pareja(pid).miembros;
+    }
+
+    // Semana gratis vigente o suscripción pagada vigente.
+    function vigente(p) {
+      return request.time < p.prueba_hasta
+        || (p.suscripcion_hasta != null && request.time < p.suscripcion_hasta);
+    }
+
+    function conAcceso(pid) {
+      let p = pareja(pid);
+      return conSesion() && request.auth.uid in p.miembros && vigente(p);
+    }
+
+    function nombreValido(v) {
+      return v is string && v.size() <= 24;
+    }
+
+    // Perfil de cada usuario: lo crea y cambia solo el servidor.
+    match /usuarios/{uid} {
+      allow read: if conSesion() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /parejas/{pid} {
+      allow read: if esMiembro(pid);
+      // Los miembros pueden cambiar sus nombres, la fecha de inicio y los días de entreno.
+      allow update: if esMiembro(pid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombres', 'inicio', 'dias'])
+        && request.resource.data.nombres is map
+        && request.resource.data.nombres.keys().hasOnly(['p1', 'p2'])
+        && nombreValido(request.resource.data.nombres.get('p1', ''))
+        && nombreValido(request.resource.data.nombres.get('p2', ''))
+        && request.resource.data.inicio is string
+        && request.resource.data.inicio.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.dias is list
+        && request.resource.data.dias.size() == 4;
+      allow create, delete: if false;
+
+      match /sesiones/{sid} {
+        allow read: if esMiembro(pid);
+        allow create, update: if conAcceso(pid)
+          && request.resource.data.keys().hasOnly(['fecha', 'persona', 'rutina', 'modo'])
+          && request.resource.data.persona in ['p1', 'p2']
+          && request.resource.data.fecha is string
+          && request.resource.data.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.rutina in ['a', 'b', 'c', 'd', 'min']
+          && sid == request.resource.data.fecha + '_' + request.resource.data.persona;
+        allow delete: if conAcceso(pid);
+      }
+
+      match /pesos/{persona} {
+        allow read: if esMiembro(pid);
+        allow write: if conAcceso(pid)
+          && persona in ['p1', 'p2']
+          && request.resource.data.keys().hasOnly(['cp', 'facil']);
+      }
+    }
+
+    // Rutinas y técnica: solo con semana gratis o suscripción vigente.
+    match /contenido/{doc} {
+      allow read: if conSesion()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.parejaId is string
+        && conAcceso(get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.parejaId);
+      allow write: if false;
+    }
+
+    // Códigos de invitación y órdenes de pago: solo el servidor.
+    match /codigos/{c} {
+      allow read, write: if false;
+    }
+    match /ordenes/{o} {
+      allow read, write: if false;
+    }
+  }
+}

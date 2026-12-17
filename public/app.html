@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entreno en Casa</title>
+<meta name="theme-color" content="#2E6A5C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entreno">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-padding-top:env(safe-area-inset-top,0px)}
+  body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  img{max-width:100%}
+  :root{
+    --bg:#F5F7F6; --surface:#FFFFFF; --ink:#1B2422; --muted:#5B6965; --line:#DCE3E0;
+    --accent:#2E6A5C; --accent-soft:#E3EEEA; --warn:#8A5A12; --warn-soft:#F6EEDF;
+    --bad:#A2412F; --tint:#F0F4F2; --shade:rgba(20,30,28,.45);
+    --l0:#C4513B; --l1:#E28A3B; --l2:#E6C247; --l3:#9DC46B; --l4:#2E6A5C;
+    --display:"Barlow Condensed","Arial Narrow",sans-serif;
+    --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#121716; --surface:#1A2120; --ink:#E4EBE8; --muted:#9AA8A4; --line:#2B3533;
+      --accent:#6EBDA9; --accent-soft:#1F302C; --warn:#E0B36A; --warn-soft:#2E2618;
+      --bad:#E8907E; --tint:#151B1A; --shade:rgba(0,0,0,.6);
+      --l0:#D96A55; --l1:#E6995A; --l2:#E0C35E; --l3:#A9C872; --l4:#4FAE94;
+      color-scheme:dark;
+    }
+  }
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
+  body.guiding .wrap{padding-bottom:220px}
+  h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+  h1{font-size:2.6rem;text-transform:uppercase}
+  h2{font-size:1.6rem;text-transform:uppercase}
+  h3{font-size:1.2rem;text-transform:uppercase;letter-spacing:.04em}
+  p{margin:0}
+  .lead{color:var(--muted);max-width:60ch;margin-top:8px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-size:.85rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .hint{font-size:.88rem;color:var(--muted)}
+  .notice{font-size:.9rem;color:var(--warn);background:var(--warn-soft);padding:8px 12px;border-radius:8px}
+  button{font:inherit}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .btn{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:.95rem}
+  .btn.primary{background:var(--accent);color:var(--bg)}
+  .btn.small{padding:5px 10px;font-size:.85rem}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .linkbtn{background:transparent;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:2px 4px;font-size:.88rem}
+
+  .weekcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;margin-top:18px}
+  .weekcard .wk{font-family:var(--display);font-weight:700;font-size:1.5rem;text-transform:uppercase;color:var(--accent);line-height:1.1}
+  .weekcard .goal{max-width:60ch}
+  .weekcard .now-counts{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:8px;z-index:2}
+  .tab{font-family:var(--display);font-weight:600;font-size:1rem;text-transform:uppercase;letter-spacing:.03em;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 2px;cursor:pointer;line-height:1.1}
+  .tab small{display:block;font-family:var(--body);font-size:.7rem;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .tab[aria-selected="true"] small{color:var(--bg);opacity:.85}
+
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .panel-head span{color:var(--muted);font-size:.9rem}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+
+  .list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .list > li{border-top:1px solid var(--line)}
+  .list > li:first-child{border-top:0}
+  .row{display:grid;grid-template-columns:1fr auto 20px;gap:4px 14px;padding:12px 14px;align-items:start;width:100%;
+    background:transparent;border:0;color:inherit;text-align:left;cursor:pointer}
+  .row:hover{background:var(--tint)}
+  .name{font-weight:600}
+  .note{grid-column:1;color:var(--muted);font-size:.9rem}
+  .sets{grid-row:1 / span 2;grid-column:2;font-family:var(--display);font-weight:600;font-size:1.35rem;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;line-height:1.2}
+  .sets small{display:block;font-family:var(--body);font-weight:400;font-size:.75rem;color:var(--muted)}
+  .chev{grid-row:1 / span 2;grid-column:3;align-self:center;width:20px;height:20px;color:var(--accent);transition:transform .2s}
+  .row[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .row[aria-expanded="true"]{background:var(--tint)}
+  li.warm .name,li.end .name{color:var(--accent)}
+  li.now > .row{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+
+  .how{background:var(--tint);padding:4px 14px 16px;display:flex;flex-direction:column;gap:14px}
+  .how h4{margin:0 0 6px;font-family:var(--display);font-size:1rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .how ol,.how ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:.95rem}
+  .how ol li::marker{font-family:var(--display);font-weight:700;color:var(--accent)}
+  .how .errs li::marker{color:var(--bad)}
+  .vars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .var{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .var h4{color:var(--accent)}
+  .var ul{padding-left:1.1em}
+  .vid{align-self:flex-start;font-size:.92rem;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:8px;padding:6px 12px}
+  .vid:hover{background:var(--accent-soft)}
+
+  .opt{display:flex;flex-direction:column;gap:6px}
+  .opt h3{color:var(--accent)}
+  .opt p{color:var(--muted);font-size:.95rem}
+
+  .timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .timer-label{font-weight:600;margin-right:auto}
+  .timer button{font-family:var(--display);font-weight:600;font-size:1.05rem;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:8px;padding:6px 12px;cursor:pointer;font-variant-numeric:tabular-nums}
+  .timer button.run{background:var(--accent);color:var(--bg)}
+  #clock{font-family:var(--display);font-weight:700;font-size:1.8rem;font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:right}
+
+  section.block{display:flex;flex-direction:column;gap:12px}
+  .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+
+  .people{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .pcard .who{font-weight:600}
+  .pcard .pct{font-family:var(--display);font-weight:700;font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums}
+  .pcard .pct.ok{color:var(--accent)} .pcard .pct.low{color:var(--warn)}
+  .pcard .sub{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .cell i{display:block;width:100%;height:18px;border-radius:3px;background:var(--tint);border:1px solid var(--line)}
+  .l0 i,i.l0{background:var(--l0);border-color:var(--l0)}
+  .l1 i,i.l1{background:var(--l1);border-color:var(--l1)}
+  .l2 i,i.l2{background:var(--l2);border-color:var(--l2)}
+  .l3 i,i.l3{background:var(--l3);border-color:var(--l3)}
+  .l4 i,i.l4{background:var(--l4);border-color:var(--l4)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;border-width:1px;border-style:solid}
+  .legend i:not([class]){background:var(--tint);border-color:var(--line)}
+  .cell.cur i{outline:2px solid var(--ink);outline-offset:1px}
+  .cell span{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .names{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+  .names label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+  input[type=text],input[type=date],input[type=email],input[type=password]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+  .login{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .login .names input{min-width:200px}
+  .acct{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+
+  .tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 14px;text-align:left;border-top:1px solid var(--line);font-size:.95rem}
+  thead th{border-top:0;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-size:.9rem}
+  td.num{font-family:var(--display);font-weight:600;font-size:1.15rem}
+  .easy{display:inline-block;margin-left:6px;font-family:var(--body);font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--warn-soft);color:var(--warn);vertical-align:middle}
+  .editor{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px;cursor:pointer;font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .wrow{display:flex;align-items:center;gap:10px}
+  .wrow .wn{flex:1;font-weight:600}
+  .wrow button{width:38px;height:38px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:1.3rem;cursor:pointer;line-height:1}
+  .wrow output{min-width:5ch;text-align:center;font-family:var(--display);font-weight:700;font-size:1.3rem;font-variant-numeric:tabular-nums}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .step b{display:block;font-family:var(--display);font-size:1.1rem;text-transform:uppercase;color:var(--accent)}
+  .step p{font-size:.92rem;color:var(--muted)}
+  .rule{font-size:.95rem}
+  ul.plain{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+  ul.plain li{max-width:65ch}
+  .quote{font-family:var(--display);font-weight:600;font-size:1.35rem;text-transform:uppercase;letter-spacing:.02em;border-left:3px solid var(--accent);padding-left:12px}
+
+  .guide{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);
+    box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+  .guide-in{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+  .g-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}
+  .g-top button{background:transparent;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:4px}
+  .g-main{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .g-name{font-family:var(--display);font-weight:700;font-size:1.6rem;text-transform:uppercase;line-height:1.05}
+  .g-sub{color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
+  .g-clock{font-family:var(--display);font-weight:700;font-size:2.6rem;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+  .g-go{width:100%;border:0;border-radius:10px;background:var(--accent);color:var(--bg);font-family:var(--display);font-weight:700;font-size:1.5rem;text-transform:uppercase;letter-spacing:.04em;padding:14px;cursor:pointer}
+  .g-go.rest{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+
+  .overlay{position:fixed;inset:0;z-index:10;background:var(--shade);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+  .sheet{background:var(--surface);color:var(--ink);border-radius:14px;max-width:480px;width:100%;max-height:calc(100% - 16px);overflow:auto;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+  .sheet label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+  .pblock{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .pbtn{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:10px 12px;text-align:left;font-weight:600;cursor:pointer}
+  .pbtn[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+  .fchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .fchips span{font-size:.82rem;color:var(--muted);margin-right:2px}
+  .fchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:.85rem;cursor:pointer}
+  .fchip[aria-pressed="true"]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+  .msg-err{color:var(--bad)}
+
+  @media (max-width:560px){ .steps,.vars,.people{grid-template-columns:1fr} h1{font-size:2.2rem} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+  .card-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+  .form{display:flex;flex-direction:column;gap:10px;max-width:360px}
+  .form label,.pblock label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+  .form input,.pblock input{width:100%;min-width:0}
+  .choice > *,.form label,.pblock label{min-width:0}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choice h3{color:var(--accent)}
+  .plan{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:.95rem}
+  .plan.warn{background:var(--warn-soft)}
+  .pay .amount{font-family:var(--display);font-weight:700;font-size:3rem;color:var(--accent);line-height:1}
+  .pay .amount small{font-size:1.2rem;color:var(--muted)}
+  ul.check{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  ul.check li::before{content:"✓ ";color:var(--accent);font-weight:700}
+  .code{font-family:var(--display);font-weight:700;font-size:2.2rem;letter-spacing:.18em;color:var(--accent);margin:0}
+  select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+  @media (max-width:560px){ .choice{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Entreno en casa</h1>
+    <p class="lead">Tres rutinas entre semana y una sesión larga. Todo cabe en una toalla extendida y funciona con lluvia.</p>
+    <div class="meta">
+      <span class="chip">45 min por sesión</span>
+      <span class="chip">Espacio 2 × 1 m</span>
+      <span class="chip">Mancuernas + silla</span>
+      <span class="chip">Bajo impacto, sin saltos</span>
+    </div>
+    <div class="plan" id="plan-banner" hidden>
+      <p id="plan-text"></p>
+      <button type="button" class="btn primary small" id="plan-pay" hidden>Pagar $15</button>
+    </div>
+    <div class="weekcard" id="weekcard" aria-live="polite" hidden>
+      <div class="wk" id="wk-title">Semana</div>
+      <p class="goal" id="wk-goal"></p>
+      <p class="now-counts" id="wk-counts"></p>
+    </div>
+  </header>
+
+  <!-- Cargando -->
+  <p class="hint" id="scr-loading">Cargando…</p>
+
+  <!-- Falta configurar Firebase -->
+  <div class="card-box" id="scr-setup" hidden>
+    <h2>Falta conectar Firebase</h2>
+    <p class="rule">Completá el archivo firebase-config.js con los datos de tu proyecto de Firebase (ver LEEME.txt).</p>
+  </div>
+
+  <!-- Entrar / crear cuenta -->
+  <div class="card-box" id="scr-auth" hidden>
+    <div class="seg" role="tablist" aria-label="Acceso">
+      <button type="button" id="auth-tab-new" aria-pressed="true">Crear cuenta</button>
+      <button type="button" id="auth-tab-in" aria-pressed="false">Ya tengo cuenta</button>
+    </div>
+    <p class="rule" id="auth-intro">La semana 1 es gratis y no pide tarjeta.</p>
+    <form class="form" id="auth-form" novalidate>
+      <label for="a-email">Correo<input type="email" id="a-email" autocomplete="username" required></label>
+      <label for="a-pass">Contraseña<input type="password" id="a-pass" autocomplete="new-password" minlength="6" required></label>
+      <p class="hint" id="a-pass-hint">Mínimo 6 caracteres.</p>
+      <button type="submit" class="btn primary" id="a-go">Crear cuenta</button>
+      <button type="button" class="linkbtn" id="a-forgot" hidden>Olvidé mi contraseña</button>
+      <p class="hint" id="a-msg" role="status"></p>
+    </form>
+  </div>
+
+  <!-- Primera vez: crear registro o unirse a la pareja -->
+  <div class="card-box" id="scr-onboard" hidden>
+    <h2>¿Cómo empiezan?</h2>
+    <p class="rule">Si entrenan en pareja, una persona crea el registro y la otra se une con un código.</p>
+    <div class="choice">
+      <form class="pblock" id="ob-new" novalidate>
+        <h3>Empezar mi registro</h3>
+        <label for="ob-name1">Tu nombre<input type="text" id="ob-name1" maxlength="24" autocomplete="given-name" required></label>
+        <button type="submit" class="btn primary">Empezar semana gratis</button>
+      </form>
+      <form class="pblock" id="ob-join" novalidate>
+        <h3>Tengo un código de mi pareja</h3>
+        <label for="ob-code">Código<input type="text" id="ob-code" maxlength="8" autocomplete="off" autocapitalize="characters" required></label>
+        <label for="ob-name2">Tu nombre<input type="text" id="ob-name2" maxlength="24" autocomplete="given-name" required></label>
+        <button type="submit" class="btn">Unirme</button>
+      </form>
+    </div>
+    <p class="hint" id="ob-msg" role="status"></p>
+    <button type="button" class="linkbtn" id="ob-out">Salir</button>
+  </div>
+
+  <!-- Acceso vencido -->
+  <div class="card-box pay" id="scr-pay" hidden>
+    <h2 id="pay-title">Tu semana gratis terminó</h2>
+    <p class="rule" id="pay-text">Para seguir con las rutinas guiadas y el registro, activá 30 días por $15. Tu historial se queda guardado.</p>
+    <div class="amount">$15 <small>por 30 días</small></div>
+    <ul class="check">
+      <li>Pago con tarjeta en el enlace seguro de Wompi</li>
+      <li>No hay cobro automático: renovás cuando querás</li>
+      <li>Cubre a las dos personas de la cuenta</li>
+    </ul>
+    <button type="button" class="btn primary" id="pay-go">Pagar $15</button>
+    <p class="hint" id="pay-msg" role="status"></p>
+  </div>
+
+  <!-- App -->
+  <div id="app-main" hidden>
+    <div class="tabs" role="tablist" aria-label="Rutina">
+      <button class="tab" role="tab" id="t-a" aria-controls="p-a" data-k="a">A<small></small></button>
+      <button class="tab" role="tab" id="t-b" aria-controls="p-b" data-k="b">B<small></small></button>
+      <button class="tab" role="tab" id="t-c" aria-controls="p-c" data-k="c">C<small></small></button>
+      <button class="tab" role="tab" id="t-d" aria-controls="p-d" data-k="d">Día 4<small></small></button>
+      <button class="tab" role="tab" id="t-min" aria-controls="p-min" data-k="min">Mínimo<small>20 min</small></button>
+    </div>
+
+    <p class="notice" id="rest-note" hidden>Hoy toca descanso. Esta es la próxima sesión.</p>
+
+    <div class="panel" role="tabpanel" id="p-a" aria-labelledby="t-a"></div>
+    <div class="panel" role="tabpanel" id="p-b" aria-labelledby="t-b" hidden></div>
+    <div class="panel" role="tabpanel" id="p-c" aria-labelledby="t-c" hidden></div>
+    <div class="panel" role="tabpanel" id="p-d" aria-labelledby="t-d" hidden></div>
+    <div class="panel" role="tabpanel" id="p-min" aria-labelledby="t-min" hidden></div>
+
+    <div class="timer" aria-live="polite" style="margin-top:28px">
+      <span class="timer-label">Temporizador libre</span>
+      <button type="button" data-s="30">30 s</button>
+      <button type="button" data-s="60">60 s</button>
+      <button type="button" data-s="90">90 s</button>
+      <span id="clock">0:00</span>
+    </div>
+  </div>
+
+  <section class="block" id="sec-log" hidden>
+    <div class="sec-head"><h2>Cumplimiento</h2><button type="button" class="btn small" id="set-toggle">Ajustes</button></div>
+    <p class="rule">Meta: 80% o más de las sesiones en las 12 semanas. Las de Modo Mínimo cuentan.</p>
+
+    <form class="editor" id="set-form" hidden novalidate>
+      <div class="names">
+        <label for="n-p1">Persona 1<input type="text" id="n-p1" maxlength="24"></label>
+        <label for="n-p2" id="n-p2-wrap">Persona 2<input type="text" id="n-p2" maxlength="24"></label>
+        <label for="n-start">Inicio del programa<input type="date" id="n-start"></label>
+      </div>
+      <div class="names" id="dias-wrap"></div>
+      <div class="actions"><button type="submit" class="btn primary small">Guardar</button><button type="button" class="btn small" id="set-cancel">Cerrar</button></div>
+      <p class="hint" id="set-msg" role="status"></p>
+    </form>
+
+    <div class="legend" aria-label="Leyenda de colores">
+      <span><i class="l0"></i>0 sesiones</span>
+      <span><i class="l1"></i>1</span>
+      <span><i class="l2"></i>2</span>
+      <span><i class="l3"></i>3</span>
+      <span><i class="l4"></i>Completa</span>
+      <span><i></i>Por venir</span>
+    </div>
+    <p class="hint" id="days-hint"></p>
+    <div class="people" id="people"></div>
+    <p class="hint" id="log-status"></p>
+  </section>
+
+  <section class="block" id="sec-weights" hidden>
+    <div class="sec-head"><h2>Pesos</h2><button type="button" class="btn small" id="w-open">Anotar pesos</button></div>
+    <p class="notice" id="w-due" hidden></p>
+    <p class="hint">Solo se anotan en las semanas 4, 8 y 12, en los 4 ejercicios con pesas. En libras.</p>
+    <div class="tbl-wrap"><table><thead><tr id="w-head"><th>Ejercicio</th></tr></thead><tbody id="w-body"></tbody></table></div>
+    <div class="editor" id="w-editor" hidden>
+      <div class="seg" id="w-seg"></div>
+      <div id="w-rows"></div>
+      <div class="actions"><button type="button" class="btn primary" id="w-save">Guardar pesos</button><button type="button" class="btn" id="w-cancel">Cerrar</button></div>
+      <p class="hint" id="w-msg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="block" id="sec-info" hidden>
+    <h2>Progresión</h2>
+    <p class="rule">Cambien una sola variable cada 4 semanas. Nunca suban peso y repeticiones el mismo mes.</p>
+    <div class="steps">
+      <div class="step"><b>Semanas 1–4</b><p>Rango base de cada rutina. La meta es aparecer 4 veces por semana.</p></div>
+      <div class="step"><b>Semanas 5–8</b><p>Suban repeticiones: de 10 a 12, de 12 a 15.</p></div>
+      <div class="step"><b>Semanas 9–12</b><p>Al tope de reps, suban peso y vuelvan al rango bajo.</p></div>
+    </div>
+    <h2 style="margin-top:16px">Seguridad</h2>
+    <ul class="plain">
+      <li>Técnica y simetría antes que peso. Mismo trabajo por ambos lados en cada ejercicio unilateral.</li>
+      <li>No contengan la respiración bajo carga: exhalen al hacer el esfuerzo.</li>
+      <li>Si tienen una lesión, cirugía reciente, embarazo o una condición médica, consulten a su médico antes de empezar.</li>
+      <li>Si algo duele (no es cansancio, es dolor), paren ese ejercicio.</li>
+    </ul>
+    <p class="quote">La lluvia no cancela el entrenamiento. Lo cambia.</p>
+  </section>
+
+  <section class="block" id="sec-acct" hidden>
+    <h2>Cuenta</h2>
+    <div class="editor">
+      <p id="acct-who"></p>
+      <p id="acct-plan"></p>
+      <div id="acct-invite" hidden>
+        <p class="rule">Invitá a tu pareja: que cree su cuenta con su correo y elija "Tengo un código". Su código es:</p>
+        <p class="code" id="acct-code"></p>
+        <button type="button" class="btn small" id="acct-copy">Copiar código</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn small" id="acct-pay">Pagar 30 días</button>
+        <button type="button" class="btn small" id="acct-out">Salir</button>
+      </div>
+      <p class="hint" id="acct-msg" role="status"></p>
+    </div>
+    <p class="hint">Este programa es una guía general de ejercicio y no reemplaza la consulta médica. ¿Dudas o problemas con un pago? Escribinos por WhatsApp al 7254-5308.</p>
+  </section>
+</div>
+
+<!-- Barra de rutina guiada -->
+<div class="guide" id="guide" hidden>
+  <div class="guide-in">
+    <div class="g-top"><span id="g-step"></span><button type="button" id="g-exit">Salir</button></div>
+    <div class="g-main">
+      <div><div class="g-name" id="g-name"></div><div class="g-sub" id="g-sub"></div></div>
+      <div class="g-clock" id="g-clock" hidden>0:00</div>
+    </div>
+    <button type="button" class="g-go" id="g-go">Serie lista</button>
+  </div>
+</div>
+
+<!-- Registro de sesión -->
+<div class="overlay" id="done" hidden role="dialog" aria-modal="true" aria-labelledby="done-title">
+  <div class="sheet">
+    <h2 id="done-title">Rutina terminada</h2>
+    <label for="done-date">Fecha<input type="date" id="done-date"></label>
+    <p class="hint" id="done-help">Toquen su nombre para marcarla como hecha.</p>
+    <div id="done-people" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p class="hint" id="done-msg" role="status"></p>
+    <button type="button" class="btn" id="done-close">Cerrar</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
